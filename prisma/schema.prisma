@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  agents    Agent[]
+  clients   Client[]
+}
+
+model Agent {
+  id              String   @id @default(uuid())
+  name            String
+  phone           String
+  commissionPct   Float
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  clients         Client[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Client {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  address   String?
+  notes     String?
+  agentId   String?
+  agent     Agent?   @relation(fields: [agentId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  loans     Loan[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Loan {
+  id          String      @id @default(uuid())
+  amount      Float
+  interestPct Float
+  startDate   DateTime
+  frequency   String      // "semanal" | "quincenal" | "mensual" | "libre"
+  numPayments Int
+  status      String      @default("active") // "active" | "completed" | "defaulted"
+  clientId    String
+  client      Client      @relation(fields: [clientId], references: [id])
+  payments    Payment[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  amount    Float
+  date      DateTime
+  note      String?
+  loanId    String
+  loan      Loan     @relation(fields: [loanId], references: [id])
+  createdAt DateTime @default(now())
+}
